@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tanmay Tube — Instagram &amp; YouTube Downloader</title>
+<meta name="description" content="Download Instagram posts, reels and YouTube videos in all available qualities — 144p to 4K, plus MP3 audio.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0b0b14;--card:#16162a;--card2:#1e1e38;--text:#f4f4fb;--muted:#a7a7c4;--accent:#ff3d68;--accent2:#7c4dff;--ok:#2ee6a8;--radius:18px}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 500px at 15% -5%,#3b145e55,transparent),radial-gradient(900px 500px at 90% 0%,#5e143655,transparent),var(--bg);color:var(--text);min-height:100vh}
+.wrap{max-width:920px;margin:0 auto;padding:28px 18px 60px}
+header{text-align:center;padding:26px 0 8px}
+.logo{font-size:44px;font-weight:900;letter-spacing:-1px}
+.logo span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{color:var(--muted);margin-top:6px;font-size:16px}
+.badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0 22px}
+.badge{background:var(--card2);border:1px solid #ffffff1c;border-radius:999px;padding:6px 14px;font-size:13px;color:var(--muted)}
+.badge b{color:var(--text)}
+.search{background:var(--card);border:1px solid #ffffff14;border-radius:var(--radius);padding:16px;box-shadow:0 20px 50px #0008}
+.row{display:flex;gap:10px}
+input[type=url]{flex:1;min-width:0;background:#0e0e1e;border:1.5px solid #ffffff22;border-radius:12px;color:var(--text);font-size:16px;padding:15px 16px;outline:none}
+input[type=url]:focus{border-color:var(--accent2)}
+button{cursor:pointer;border:0;border-radius:12px;font-size:16px;font-weight:700;padding:15px 22px;color:#fff;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:transform .12s,opacity .12s}
+button:hover{transform:translateY(-1px)}button:disabled{opacity:.55;cursor:wait;transform:none}
+button.ghost{background:var(--card2);border:1px solid #ffffff22;padding:15px 16px}
+.hint{color:var(--muted);font-size:13px;margin-top:10px;text-align:center}
+.platform{font-weight:700}.platform.yt{color:#ff5252}.platform.ig{color:#ff7ab6}
+#error{display:none;background:#3a1220;border:1px solid #ff3d6855;color:#ffb3c2;border-radius:12px;padding:13px 16px;margin-top:14px;font-size:15px}
+#result{display:none;margin-top:22px}
+.media{display:flex;gap:16px;background:var(--card);border:1px solid #ffffff14;border-radius:var(--radius);padding:16px}
+.media img{width:220px;max-width:42vw;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:#000}
+.media h2{font-size:19px;line-height:1.35}
+.meta{color:var(--muted);font-size:14px;margin-top:8px;line-height:1.6}
+h3{margin:24px 0 12px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.q{background:var(--card);border:1px solid #ffffff14;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.q .res{font-size:22px;font-weight:900}
+.q .sub{color:var(--muted);font-size:13px;line-height:1.5;flex:1}
+.q button{padding:11px;font-size:15px;margin-top:8px}
+.pill{display:inline-block;background:#2ee6a822;color:var(--ok);border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;vertical-align:2px;margin-left:6px}
+#progress{display:none;margin-top:18px;background:var(--card);border:1px solid #ffffff14;border-radius:14px;padding:16px}
+.bar{height:12px;background:#0e0e1e;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:999px;transition:width .2s}
+#progressText{color:var(--muted);font-size:14px;margin-top:9px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:34px}
+.step{background:var(--card);border:1px solid #ffffff10;border-radius:14px;padding:16px;color:var(--muted);font-size:14px;line-height:1.55}
+.step b{color:var(--text);display:block;margin-bottom:5px;font-size:15px}
+footer{color:#6d6d8c;font-size:12.5px;text-align:center;margin-top:38px;line-height:1.7}
+@media(max-width:560px){.row{flex-wrap:wrap}button.main{flex:1}.media{flex-direction:column}.media img{width:100%;max-width:none}.logo{font-size:36px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">Tanmay <span>Tube</span></div>
+    <p class="tag">Instagram posts &amp; reels + YouTube videos — every quality, one tap.</p>
+    <div class="badges">
+      <span class="badge"><b>144p → 4K</b> all qualities</span>
+      <span class="badge"><b>MP3</b> audio</span>
+      <span class="badge"><b>No sign-up</b></span>
+      <span class="badge"><b>Fast</b> parallel download</span>
+    </div>
+  </header>
+
+  <div class="search">
+    <div class="row">
+      <input type="url" id="url" placeholder="Paste Instagram or YouTube link here…" autocomplete="off" inputmode="url">
+      <button class="ghost" id="paste" title="Paste from clipboard">Paste</button>
+      <button class="main" id="go">Fetch</button>
+    </div>
+    <p class="hint" id="hint">Works with youtube.com, youtu.be, Shorts, instagram.com posts, reels &amp; carousels.</p>
+    <div id="error"></div>
+  </div>
+
+  <div id="progress">
+    <div class="bar"><i id="barFill"></i></div>
+    <p id="progressText">Preparing…</p>
+  </div>
+
+  <section id="result"></section>
+
+  <div class="steps">
+    <div class="step"><b>1 · Copy the link</b>Open the YouTube video or Instagram post/reel and copy its link.</div>
+    <div class="step"><b>2 · Paste &amp; Fetch</b>Tanmay Tube lists every quality the source offers — 144p up to 4K, plus audio.</div>
+    <div class="step"><b>3 · Download</b>Tap a quality. 1080p+ video and audio are merged on the server with no re-encoding, so it stays fast and original quality.</div>
+  </div>
+
+  <footer>
+    Only download content you own or have permission to download. Respect creators' rights and each platform's terms.<br>
+    Tanmay Tube is not affiliated with YouTube, Google, Instagram or Meta.
+  </footer>
+</div>
+
+<script src="config.js"></script>
+<script>
+const API_BASE=((window.TANMAY_TUBE_API)||"").replace(/\/+$/,"");
+const $=id=>document.getElementById(id);
+const urlEl=$('url'),goBtn=$('go'),errEl=$('error'),resEl=$('result');
+let currentUrl='',busy=false;
+
+function fmtDur(s){if(!s)return'';s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showError(m){errEl.textContent=m;errEl.style.display=m?'block':'none'}
+
+urlEl.addEventListener('input',()=>{
+  const v=urlEl.value.toLowerCase(),hint=$('hint');
+  if(v.includes('youtube')||v.includes('youtu.be'))hint.innerHTML='<span class="platform yt">● YouTube link detected</span> — tap Fetch to see all qualities.';
+  else if(v.includes('instagram'))hint.innerHTML='<span class="platform ig">● Instagram link detected</span> — tap Fetch to see all qualities.';
+  else hint.textContent='Works with youtube.com, youtu.be, Shorts, instagram.com posts, reels & carousels.';
+});
+urlEl.addEventListener('keydown',e=>{if(e.key==='Enter')fetchInfo()});
+goBtn.addEventListener('click',fetchInfo);
+$('paste').addEventListener('click',async()=>{
+  try{urlEl.value=await navigator.clipboard.readText();urlEl.dispatchEvent(new Event('input'));fetchInfo()}
+  catch{urlEl.focus();showError('Clipboard blocked by the browser — long-press the box and tap Paste.')}
+});
+
+async function fetchInfo(){
+  const url=urlEl.value.trim();
+  if(!url){showError('Paste a link first.');urlEl.focus();return}
+  showError('');resEl.style.display='none';goBtn.disabled=true;goBtn.textContent='Fetching…';
+  try{
+    const r=await fetch(API_BASE+'/api/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
+    const data=await r.json().catch(()=>null);
+    if(!data)throw new Error('Download engine not connected yet. Deploy the backend (Render) and paste its link in config.js — see README.');
+    if(!r.ok)throw new Error(data.error||'Something went wrong.');
+    currentUrl=url;render(data);
+  }catch(e){showError(e.message)}
+  finally{goBtn.disabled=false;goBtn.textContent='Fetch'}
+}
+
+function qCard(v,kind){
+  const best=v.height>=1080?'<span class="pill">BEST</span>':'';
+  const sub=[v.quality||'',(v.ext||'').toUpperCase(),v.filesize_text||'size varies',
+             v.needs_merge?'video + audio merged':'with audio'].filter(Boolean).join(' · ');
+  return `<div class="q"><div class="res">${esc(v.label)}${best}</div><div class="sub">${esc(sub)}</div>
+    <button onclick="download(this,'${esc(v.format_id)}','${kind}',${!!v.needs_merge},'${esc(v.ext)}')">⬇ Download</button></div>`;
+}
+
+function render(d){
+  let html=`<div class="media">${d.thumbnail?`<img src="${esc(d.thumbnail)}" alt="">`:''}
+    <div><h2>${esc(d.title)}</h2><p class="meta">
+    ${d.uploader?'By '+esc(d.uploader)+'<br>':''}
+    ${d.duration?'Duration '+fmtDur(d.duration)+' · ':''}${d.platform==='youtube'?'YouTube':'Instagram'}
+    ${d.items.length>1?' · '+d.items.length+' items (carousel)':''}</p></div></div>`;
+  d.items.forEach((item,i)=>{
+    if(d.items.length>1)html+=`<h3>Item ${i+1}${item.title&&item.title!==d.title?' — '+esc(item.title):''}</h3>`;
+    if(item.videos.length)html+=`<h3>🎬 Video — all qualities</h3><div class="grid">${item.videos.map(v=>qCard(v,'video')).join('')}</div>`;
+    if(item.images.length)html+=`<h3>🖼 Photo</h3><div class="grid">${item.images.map(v=>qCard(v,'image')).join('')}</div>`;
+    if(item.audios.length||item.videos.length){
+      html+=`<h3>🎵 Audio only</h3><div class="grid">
+        <div class="q"><div class="res">MP3</div><div class="sub">192 kbps · works everywhere</div>
+        <button onclick="download(this,'bestaudio','mp3',false,'mp3')">⬇ Download MP3</button></div>
+        ${item.audios.map(a=>qCard(a,'audio')).join('')}</div>`;
+    }
+  });
+  resEl.innerHTML=html;resEl.style.display='block';
+  resEl.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+async function download(btn,formatId,kind,needsMerge,ext){
+  if(busy)return;busy=true;
+  const box=$('progress'),fill=$('barFill'),txt=$('progressText');
+  box.style.display='block';fill.style.width='4%';
+  txt.textContent='Server is fetching the file at full speed… (1080p+ takes a little longer to merge)';
+  btn.disabled=true;const old=btn.textContent;btn.textContent='Downloading…';
+  const t0=performance.now();
+  try{
+    const r=await fetch(API_BASE+'/api/download',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({url:currentUrl,format_id:formatId,kind,needs_merge:needsMerge,ext})});
+    if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.error||'Download failed.')}
+    const total=+r.headers.get('Content-Length')||0;
+    const name=(r.headers.get('Content-Disposition')||'').match(/filename\*?=(?:UTF-8'')?"?([^";]+)/i);
+    const reader=r.body.getReader(),chunks=[];let got=0;
+    while(true){
+      const{done,value}=await reader.read();if(done)break;
+      chunks.push(value);got+=value.length;
+      const secs=(performance.now()-t0)/1000,speed=got/1048576/Math.max(secs,.1);
+      if(total){fill.style.width=Math.min(100,got/total*100)+'%';
+        txt.textContent=`Downloading… ${(got/1048576).toFixed(1)} / ${(total/1048576).toFixed(1)} MB · ${speed.toFixed(1)} MB/s`;}
+      else txt.textContent=`Downloading… ${(got/1048576).toFixed(1)} MB · ${speed.toFixed(1)} MB/s`;
+    }
+    const blob=new Blob(chunks),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=name?decodeURIComponent(name[1]):'tanmay-tube.'+ext;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    fill.style.width='100%';
+    txt.textContent=`✅ Done — ${(got/1048576).toFixed(1)} MB saved. Check your Downloads folder.`;
+  }catch(e){showError(e.message);box.style.display='none'}
+  finally{busy=false;btn.disabled=false;btn.textContent=old}
+}
+</script>
+</body>
+</html>
