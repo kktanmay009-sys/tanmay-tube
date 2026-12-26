@@ -29,7 +29,9 @@ ALLOWED_HOSTS = {
     "instagram.com", "www.instagram.com",
 }
 MAX_DURATION = int(os.environ.get("MAX_DURATION_SECONDS", str(3 * 60 * 60)))
-COOKIES_FILE = os.environ.get("COOKIES_FILE", os.path.join(BASE, "cookies.txt"))
+COOKIES_FILE = os.environ.get("COOKIES_FILE") or (
+    "/etc/secrets/cookies.txt" if os.path.isfile("/etc/secrets/cookies.txt")
+    else os.path.join(BASE, "cookies.txt"))
 
 _info_cache = {}
 _cache_lock = threading.Lock()
@@ -61,7 +63,7 @@ def validate_url(url):
     return (url, platform), None
 
 
-def ydl_opts(extra=None):
+def ydl_opts(extra=None, player_client=None):
     opts = {
         "quiet": True,
         "noprogress": True,
@@ -77,6 +79,8 @@ def ydl_opts(extra=None):
     }
     if os.path.isfile(COOKIES_FILE):
         opts["cookiefile"] = COOKIES_FILE
+    if player_client:
+        opts["extractor_args"] = {"youtube": {"player_client": player_client}}
     if extra:
         opts.update(extra)
     return opts
@@ -209,8 +213,19 @@ def extract(url, platform):
         hit = _info_cache.get(url)
         if hit and time.time() - hit[0] < 300:
             return hit[1]
-    with yt_dlp.YoutubeDL(ydl_opts({"skip_download": True})) as ydl:
-        info = ydl.extract_info(url, download=False)
+    clients = [None, ["tv"], ["android_vr"], ["ios"]] if platform == "youtube" else [None]
+    info, last_exc = None, None
+    for client in clients:
+        try:
+            with yt_dlp.YoutubeDL(ydl_opts({"skip_download": True}, client)) as ydl:
+                info = ydl.extract_info(url, download=False)
+            if info and (info.get("formats") or info.get("entries")):
+                break
+            info = None
+        except Exception as exc:
+            last_exc = exc
+    if info is None and last_exc is not None:
+        raise last_exc
     if info is None:
         raise ValueError("Could not read this link. It may be private or removed.")
     entries = [e for e in (info.get("entries") or []) if e] or [info]
@@ -276,7 +291,7 @@ def api_info():
                    "few minutes, or add cookies.txt on the server (see README).")
         else:
             msg = "Could not fetch this link. Check it is public and try again."
-        return jsonify(error=msg), 502
+        return jsonify(error=msg, detail=str(exc).splitlines()[0][:220]), 502
 
 
 @app.post("/api/download")

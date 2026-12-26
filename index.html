@@ -124,7 +124,7 @@ async function fetchInfo(){
     const r=await fetch(API_BASE+'/api/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
     const data=await r.json().catch(()=>null);
     if(!data)throw new Error('Download engine not connected yet. Deploy the backend (Render) and paste its link in config.js — see README.');
-    if(!r.ok)throw new Error(data.error||'Something went wrong.');
+    if(!r.ok)throw new Error((data.error||'Something went wrong.')+(data.detail?' ['+data.detail+']':''));
     currentUrl=url;render(data);
   }catch(e){showError(e.message)}
   finally{goBtn.disabled=false;goBtn.textContent='Fetch'}
